@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aether Control Dashboard</title>
+  <style>
+    :root{
+      --bg:#070a0f;
+      --panel:#0f1624;
+      --accent:#00ffd5;
+      --muted:#8ddad1;
+      --text:#e6fffb;
+      --warn:#ffb703;
+      --bad:#ff4d4d;
+      --good:#37e07d;
+      --card-br:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text); background:radial-gradient(1200px 1200px at 120% -10%, #0b1220 20%, var(--bg) 70%), #000;
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter:saturate(140%) blur(6px);
+      background:linear-gradient(180deg, rgba(15,22,36,.95), rgba(15,22,36,.75) 60%, transparent);
+      border-bottom:1px solid #143047; padding:14px 16px 10px;
+    }
+    .row{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    h1{margin:0; font-size:1.25rem; letter-spacing:.5px; color:var(--accent); text-shadow:0 0 12px rgba(0,255,213,.45)}
+    .badge{font-size:.8rem; padding:6px 10px; border:1px solid #1a3a4f; border-radius:999px; color:var(--muted);}
+    .controls{display:flex; gap:8px; align-items:center}
+    button{
+      cursor:pointer; border:1px solid #185a5a; background:#0c1a1a; color:var(--text);
+      padding:8px 12px; border-radius:12px; font-weight:600;
+      box-shadow:0 0 0 0 rgba(0,255,213,.0); transition:.25s transform, .25s box-shadow, .25s background;
+    }
+    button:hover{transform:translateY(-1px); box-shadow:0 8px 24px -12px rgba(0,255,213,.35)}
+    button.active{background:#0d2b2b; outline:2px solid rgba(0,255,213,.25)}
+    main{padding:16px; max-width:1200px; margin:0 auto}
+    .section{
+      margin:18px 0 8px; display:grid; gap:12px;
+      grid-template-columns:repeat(auto-fill, minmax(220px,1fr));
+    }
+    .section-title{
+      margin:12px 2px 6px; font-size:.95rem; letter-spacing:.6px; color:#b9ffe8;
+      display:flex; align-items:center; gap:8px; opacity:.95
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(13,22,35,.7), rgba(7,12,20,.9));
+      border:1px solid #153247; border-radius:var(--card-br); padding:14px; position:relative; overflow:hidden;
+    }
+    .card:before{
+      content:""; position:absolute; inset:-1px; border-radius:var(--card-br);
+      background:radial-gradient(600px 180px at -10% -40%, rgba(0,255,213,.08), transparent 60%);
+      pointer-events:none;
+    }
+    .label{font-size:.8rem; color:#9fece0; letter-spacing:.4px}
+    .value{margin-top:6px; font-size:1.35rem; font-weight:700}
+    .unit{opacity:.8; font-weight:500; font-size:.95rem}
+    .sub{margin-top:4px; font-size:.78rem; color:#b6d7ff; opacity:.85}
+    .ok{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+    .grid-2{grid-column:span 2}
+    @media (max-width:540px){ .grid-2{grid-column:span 1} }
+    .tiny{font-size:.72rem; opacity:.8}
+    .footer{margin:18px 0 28px; text-align:center; font-size:.9rem; color:#b6d7ff; opacity:.75}
+    .blink{animation:blink 1.4s infinite}
+    @keyframes blink{50%{opacity:.4}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <div class="row" style="gap:12px">
+        <h1>🛰️ Aether v1.1 Dashboard</h1>
+        <span class="badge">Click the Demo Button To ON Device</span>
+      </div>
+      <div class="controls">
+        <button id="demoBtn" aria-pressed="false">▶️ ON</button>
+        <button id="resetBtn">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Earth Observation -->
+    <div class="section-title">🌍 Observation</div>
+    <section class="section" id="earth">
+      <div class="card"><div class="label">Surface Temperature</div><div class="value"><span id="temp">27.0</span><span class="unit"> °C</span></div><div class="sub">City: Mangrulpir(Washim)</div></div>
+      <div class="card"><div class="label">Relative Humidity</div><div class="value"><span id="hum">46</span><span class="unit"> %</span></div><div class="sub">Near-surface layer</div></div>
+      <div class="card"><div class="label">Air Quality Index (AQI)</div><div class="value"><span id="aqi">58</span> <span class="unit ok" id="aqiCat">Good</span></div><div class="sub">PM2.5 weighted (mock)</div></div>
+      <div class="card"><div class="label">CO₂ Concentration</div><div class="value"><span id="co2">415</span> <span class="unit">ppm</span></div><div class="sub">Tropospheric column</div></div>
+      <div class="card"><div class="label">Ozone (O₃)</div><div class="value"><span id="o3">300</span> <span class="unit">DU</span></div><div class="sub tiny">Dobson Units (total column)</div></div>
+      <div class="card"><div class="label">Methane (CH₄)</div><div class="value"><span id="ch4">1.87</span> <span class="unit">ppm</span></div><div class="sub">Global mean (mock)</div></div>
+      <div class="card"><div class="label">Surface Pressure</div><div class="value"><span id="pres">1013</span> <span class="unit">hPa</span></div><div class="sub">Sea-level adjusted</div></div>
+      <div class="card"><div class="label">Cloud Cover</div><div class="value"><span id="cloud">36</span> <span class="unit">%</span></div><div class="sub">Optical retrieval</div></div>
+      <div class="card"><div class="label">Precipitation Rate</div><div class="value"><span id="rain">0.0</span> <span class="unit">mm/hr</span></div><div class="sub">Passive microwave proxy</div></div>
+      <div class="card"><div class="label">Soil Moisture</div><div class="value"><span id="soil">22</span> <span class="unit">%</span></div><div class="sub">Top 5 cm volumetric</div></div>
+      <div class="card grid-2"><div class="label">Vegetation Index (NDVI)</div><div class="value"><span id="ndvi">0.63</span></div><div class="sub">Healthy vegetation ≈ 0.6–0.9</div></div>
+    </section>
+
+    <!-- Space Environment -->
+    <div class="section-title">☀️ Space Environment</div>
+    <section class="section" id="space">
+      <div class="card"><div class="label">Solar Irradiance</div><div class="value"><span id="sol">1361</span> <span class="unit">W/m²</span></div><div class="sub">At top of atmosphere</div></div>
+      <div class="card"><div class="label">UV Index</div><div class="value"><span id="uv">7</span> <span class="unit warn">High</span></div><div class="sub">Clear-sky model</div></div>
+      <div class="card"><div class="label">X-ray Flux</div><div class="value"><span id="xray">1.2e-6</span> <span class="unit">W/m²</span></div><div class="sub tiny">GOES proxy (mock)</div></div>
+      <div class="card"><div class="label">Cosmic Ray Count</div><div class="value"><span id="cr">472</span> <span class="unit">cpm</span></div><div class="sub">Counts per minute</div></div>
+      <div class="card"><div class="label">Geomagnetic Kp</div><div class="value"><span id="kp">3</span> <span class="unit ok">Quiet</span></div><div class="sub">Planetary K-index</div></div>
+      <div class="card"><div class="label">Magnetic Field</div><div class="value"><span id="bfield">49</span> <span class="unit">µT</span></div><div class="sub">Local field strength</div></div>
+      <div class="card grid-2"><div class="label">Solar Wind Speed</div><div class="value"><span id="sw">430</span> <span class="unit">km/s</span></div><div class="sub">ACE/DSCOVR style (mock)</div></div>
+    </section>
+
+    <!-- Satellite Health / Status -->
+    <div class="section-title">🛰️ Satellite Health & Status</div>
+    <section class="section" id="health">
+      <div class="card"><div class="label">Orbit Altitude</div><div class="value"><span id="alt">505</span> <span class="unit">km</span></div><div class="sub">Sun-sync LEO (mock)</div></div>
+      <div class="card"><div class="label">Orbit Speed</div><div class="value"><span id="spd">7.60</span> <span class="unit">km/s</span></div><div class="sub">Circular orbit approx.</div></div>
+      <div class="card"><div class="label">Latitude / Longitude</div><div class="value"><span id="lat">18.52°N</span>, <span id="lon">73.86°E</span></div><div class="sub">Sub-satellite point</div></div>
+      <div class="card"><div class="label">Battery Level</div><div class="value"><span id="bat">92</span> <span class="unit ok">%</span></div><div class="sub">Solar arrays charging</div></div>
+      <div class="card"><div class="label">Bus Temperature</div><div class="value"><span id="busTemp">24.8</span> <span class="unit">°C</span></div><div class="sub">Thermal control nominal</div></div>
+      <div class="card"><div class="label">Downlink Signal</div><div class="value"><span id="sig">-68</span> <span class="unit">dBm</span></div><div class="sub">S-band link margin ok</div></div>
+      <div class="card"><div class="label">Fuel / Propellant</div><div class="value"><span id="fuel">73</span> <span class="unit">%</span></div><div class="sub">RCS status nominal</div></div>
+      <div class="card"><div class="label">Attitude Mode</div><div class="value"><span id="att">Nadir-pointing</span></div><div class="sub">3-axis stabilized</div></div>
+      <div class="card grid-2"><div class="label">Orbit Status</div><div class="value"><span id="orbit">Stable</span> <span class="unit ok">✓</span></div><div class="sub">TLE propagation nominal</div></div>
+    </section>
+
+    <!-- Advanced / Research -->
+    <div class="section-title">🧪 Advanced Science Products</div>
+    <section class="section" id="adv">
+      <div class="card"><div class="label">Gravity Anomaly</div><div class="value"><span id="grav">+12</span> <span class="unit">mGal</span></div><div class="sub">Relative to geoid</div></div>
+      <div class="card"><div class="label">Ocean Current Speed</div><div class="value"><span id="curr">0.6</span> <span class="unit">m/s</span></div><div class="sub">Surface geostrophic (mock)</div></div>
+      <div class="card"><div class="label">Sea Level Anomaly</div><div class="value"><span id="sla">+4.2</span> <span class="unit">cm</span></div><div class="sub">Altimetry product</div></div>
+      <div class="card"><div class="label">Ice Thickness</div><div class="value"><span id="ice">1.3</span> <span class="unit">m</span></div><div class="sub">Cryo altimetry (mock)</div></div>
+      <div class="card"><div class="label">Thermal IR Brightness</div><div class="value"><span id="tir">295.6</span> <span class="unit">K</span></div><div class="sub">11 µm window</div></div>
+      <div class="card"><div class="label">Radar Backscatter (σ⁰)</div><div class="value"><span id="sigma">-8.5</span> <span class="unit">dB</span></div><div class="sub">C-band roughness proxy</div></div>
+    </section>
+
+    <div class="footer">Made By Prathamesh, Gaurav ,Sarthak <b>9th B</b> </div>
+  </main>
+
+  <script>
+    // ----- Demo Mode: generate nice-looking mock telemetry -----
+    const el = id => document.getElementById(id);
+    const seeds = {
+      temp:27, hum:46, aqi:58, co2:415, o3:300, ch4:1.87, pres:1013, cloud:36, rain:0.0, soil:22, ndvi:0.63,
+      sol:1361, uv:7, xray:1.2e-6, cr:472, kp:3, bfield:49, sw:430,
+      alt:505, spd:7.60, lat:18.52, lon:73.86, bat:92, busTemp:24.8, sig:-68, fuel:73, att:"Nadir-pointing", orbit:"Stable",
+      grav:12, curr:0.6, sla:4.2, ice:1.3, tir:295.6, sigma:-8.5
+    };
+    const ranges = {
+      temp:[22,34], hum:[25,80], aqi:[20,180], co2:[405,430], o3:[250,350], ch4:[1.82,1.93],
+      pres:[990,1025], cloud:[0,100], rain:[0,12], soil:[5,60], ndvi:[0.1,0.9],
+      sol:[1320,1380], uv:[0,11], xray:[0.2e-6, 4e-6], cr:[350,700], kp:[0,7], bfield:[25,60], sw:[300,800],
+      alt:[495,515], spd:[7.55,7.70], lat:[-90,90], lon:[-180,180], bat:[20,100], busTemp:[-5,35], sig:[-95,-55], fuel:[20,100],
+      grav:[-50,50], curr:[0.0,1.5], sla:[-15,15], ice:[0.0,3.0], tir:[250,315], sigma:[-15,0]
+    };
+    let timer=null, demo=false;
+
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function jitter(val,span,low,high){
+      const n = val + (Math.random()*2-1)*span;
+      return Math.min(high, Math.max(low, n));
+    }
+    function fmt(n, d=1){return (+n).toFixed(d)}
+    function categoryAQI(aqi){
+      if(aqi<=50) return ["Good","ok"];
+      if(aqi<=100) return ["Moderate","warn"];
+      if(aqi<=200) return ["Unhealthy","bad"];
+      return ["Very Unhealthy","bad"];
+    }
+    function categoryUV(u){
+      if(u<=2) return ["Low","ok"];
+      if(u<=5) return ["Moderate","warn"];
+      if(u<=7) return ["High","warn"];
+      if(u<=10) return ["Very High","bad"];
+      return ["Extreme","bad"];
+    }
+
+    function updateOnce(){
+      // Earth
+      seeds.temp = jitter(seeds.temp, .4, ...ranges.temp);
+      el("temp").textContent = fmt(seeds.temp,1);
+
+      seeds.hum = jitter(seeds.hum, 2.2, ...ranges.hum);
+      el("hum").textContent = Math.round(seeds.hum);
+
+      seeds.aqi = Math.round(jitter(seeds.aqi, 6, ...ranges.aqi));
+      const [aqiTxt, cls] = categoryAQI(seeds.aqi);
+      el("aqi").textContent = seeds.aqi;
+      const aqiCat = el("aqiCat"); aqiCat.textContent = aqiTxt; aqiCat.className = "unit " + (cls);
+
+      seeds.co2 = jitter(seeds.co2, 1.4, ...ranges.co2);
+      el("co2").textContent = Math.round(seeds.co2);
+
+      seeds.o3 = jitter(seeds.o3, 3, ...ranges.o3);
+      el("o3").textContent = Math.round(seeds.o3);
+
+      seeds.ch4 = jitter(seeds.ch4, 0.01, ...ranges.ch4);
+      el("ch4").textContent = fmt(seeds.ch4,2);
+
+      seeds.pres = jitter(seeds.pres, 1.6, ...ranges.pres);
+      el("pres").textContent = Math.round(seeds.pres);
+
+      seeds.cloud = jitter(seeds.cloud, 4, ...ranges.cloud);
+      el("cloud").textContent = Math.round(seeds.cloud);
+
+      seeds.rain = Math.max(0, jitter(seeds.rain, 0.6, ...ranges.rain));
+      el("rain").textContent = fmt(seeds.rain,1);
+
+      seeds.soil = jitter(seeds.soil, 2.0, ...ranges.soil);
+      el("soil").textContent = Math.round(seeds.soil);
+
+      seeds.ndvi = jitter(seeds.ndvi, 0.02, ...ranges.ndvi);
+      el("ndvi").textContent = fmt(seeds.ndvi,2);
+
+      // Space
+      seeds.sol = jitter(seeds.sol, 3.0, ...ranges.sol);
+      el("sol").textContent = Math.round(seeds.sol);
+
+      seeds.uv = jitter(seeds.uv, 0.3, ...ranges.uv);
+      el("uv").textContent = Math.round(seeds.uv);
+      const [uvTxt, uvCls] = categoryUV(seeds.uv);
+      el("uv").nextElementSibling.className = "unit " + uvCls;
+      el("uv").nextElementSibling.textContent = uvTxt;
+
+      seeds.xray = jitter(seeds.xray, 0.15e-6, ...ranges.xray);
+      el("xray").textContent = (seeds.xray).toExponential(1);
+
+      seeds.cr = jitter(seeds.cr, 10, ...ranges.cr);
+      el("cr").textContent = Math.round(seeds.cr);
+
+      seeds.kp = Math.round(jitter(seeds.kp, 0.4, ...ranges.kp));
+      el("kp").textContent = seeds.kp;
+      el("kp").nextElementSibling.className = "unit " + (seeds.kp<=3?"ok":seeds.kp<=5?"warn":"bad");
+      el("kp").nextElementSibling.textContent = (seeds.kp<=3?"Quiet":seeds.kp<=5?"Active":"Storm");
+
+      seeds.bfield = jitter(seeds.bfield, 0.6, ...ranges.bfield);
+      el("bfield").textContent = Math.round(seeds.bfield);
+
+      seeds.sw = jitter(seeds.sw, 12, ...ranges.sw);
+      el("sw").textContent = Math.round(seeds.sw);
+
+      // Health
+      seeds.alt = jitter(seeds.alt, 0.8, ...ranges.alt);
+      el("alt").textContent = Math.round(seeds.alt);
+
+      seeds.spd = jitter(seeds.spd, 0.01, ...ranges.spd);
+      el("spd").textContent = fmt(seeds.spd,2);
+
+      seeds.lat = jitter(seeds.lat, 0.6, ...ranges.lat);
+      seeds.lon = jitter(seeds.lon, 0.8, ...ranges.lon);
+      el("lat").textContent = fmt(seeds.lat,2) + (seeds.lat>=0?"°N":"°S");
+      el("lon").textContent = fmt(seeds.lon,2) + (seeds.lon>=0?"°E":"°W");
+
+      seeds.bat = jitter(seeds.bat, 1.0, ...ranges.bat);
+      el("bat").textContent = Math.round(seeds.bat);
+      const batUnit = el("bat").nextElementSibling;
+      batUnit.className = "unit " + (seeds.bat>60?"ok":seeds.bat>30?"warn":"bad");
+
+      seeds.busTemp = jitter(seeds.busTemp, 0.3, ...ranges.busTemp);
+      el("busTemp").textContent = fmt(seeds.busTemp,1);
+
+      seeds.sig = jitter(seeds.sig, 1.0, ...ranges.sig);
+      el("sig").textContent = Math.round(seeds.sig);
+
+      seeds.fuel = jitter(seeds.fuel, 0.5, ...ranges.fuel);
+      el("fuel").textContent = Math.round(seeds.fuel);
+
+      // Advanced
+      seeds.grav = jitter(seeds.grav, 2, ...ranges.grav);
+      el("grav").textContent = (seeds.grav>0?"+":"") + Math.round(seeds.grav);
+
+      seeds.curr = jitter(seeds.curr, 0.06, ...ranges.curr);
+      el("curr").textContent = fmt(seeds.curr,1);
+
+      seeds.sla = jitter(seeds.sla, 0.6, ...ranges.sla);
+      el("sla").textContent = (seeds.sla>0?"+":"") + fmt(seeds.sla,1);
+
+      seeds.ice = Math.max(0, jitter(seeds.ice, 0.05, ...ranges.ice));
+      el("ice").textContent = fmt(seeds.ice,1);
+
+      seeds.tir = jitter(seeds.tir, 0.6, ...ranges.tir);
+      el("tir").textContent = fmt(seeds.tir,1);
+
+      seeds.sigma = jitter(seeds.sigma, 0.2, ...ranges.sigma);
+      el("sigma").textContent = fmt(seeds.sigma,1);
+    }
+
+    function startDemo(){
+      if(timer) return;
+      demo = true;
+      document.getElementById("demoBtn").classList.add("active");
+      document.getElementById("demoBtn").textContent = "⏸️ OFF";
+      timer = setInterval(updateOnce, 1600);
+      // Blink some labels to feel "live"
+      document.querySelectorAll(".label").forEach((n,i)=>{ if(i%7===0) n.classList.add("blink"); });
+    }
+    function stopDemo(){
+      if(!timer) return;
+      clearInterval(timer); timer=null; demo=false;
+      document.getElementById("demoBtn").classList.remove("active");
+      document.getElementById("demoBtn").textContent = "▶️ Demo Mode";
+      document.querySelectorAll(".label.blink").forEach(n=>n.classList.remove("blink"));
+    }
+    function resetValues(){
+      stopDemo();
+      // Reload page to restore initial defaults (simple)
+      location.reload();
+    }
+
+    document.getElementById("demoBtn").addEventListener("click", ()=>{
+      demo ? stopDemo() : startDemo();
+    });
+    document.getElementById("resetBtn").addEventListener("click", resetValues);
+  </script>
+</body>
+</html>
